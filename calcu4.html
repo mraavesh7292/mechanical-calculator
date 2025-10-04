@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casio fx-991EX Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        }
+
+        .calculator {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px 18px 25px 18px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+            max-width: 360px;
+            width: 100%;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: rotate(180deg);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 0 5px;
+        }
+
+        .branding {
+            flex: 1;
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 6px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .model-info {
+            margin-top: 3px;
+        }
+
+        .model-name {
+            font-size: 9px;
+            color: #999;
+            letter-spacing: 1.5px;
+        }
+
+        .classwiz {
+            font-size: 7px;
+            color: #666;
+            letter-spacing: 1px;
+            margin-top: 1px;
+        }
+
+        .solar-panel {
+            width: 50px;
+            height: 30px;
+            background: linear-gradient(135deg, #1a3a52 0%, #2a5a72 50%, #1a3a52 100%);
+            border-radius: 3px;
+            margin-top: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solar-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 3px,
+                rgba(0, 0, 0, 0.3) 3px,
+                rgba(0, 0, 0, 0.3) 4px
+            );
+        }
+
+        .screen-container {
+            background: linear-gradient(180deg, #6b7c6e, #8a9a8e);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+            min-height: 90px;
+            border: 2px solid #555;
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-line {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #1a1a1a;
+            text-align: right;
+            min-height: 22px;
+            opacity: 0.8;
+            word-wrap: break-word;
+            font-weight: 600;
+        }
+
+        .input-line {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            color: #000;
+            text-align: right;
+            min-height: 32px;
+            word-wrap: break-word;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        button {
+            border: none;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            padding: 0;
+            aspect-ratio: 1;
+            min-height: 45px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-num {
+            background: linear-gradient(145deg, #f5f5f5, #d0d0d0);
+            color: #1a1a1a;
+        }
+
+        .btn-op {
+            background: linear-gradient(145deg, #5a5a5a, #3a3a3a);
+            color: #fff;
+        }
+
+        .btn-func {
+            background: linear-gradient(145deg, #ffd700, #ffa500);
+            color: #1a1a1a;
+            font-size: 11px;
+        }
+
+        .btn-func2 {
+            background: linear-gradient(145deg, #4a4a4a, #2a2a2a);
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .btn-ac {
+            background: linear-gradient(145deg, #ff5555, #cc0000);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .btn-del {
+            background: linear-gradient(145deg, #888, #555);
+            color: #fff;
+        }
+
+        .btn-eq {
+            background: linear-gradient(145deg, #00cc66, #009944);
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .btn-wide {
+            grid-column: span 2;
+            border-radius: 25px;
+        }
+
+        .btn-label {
+            position: relative;
+        }
+
+        .btn-shift {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 7px;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .btn-alpha {
+            position: absolute;
+            top: -8px;
+            right: 2px;
+            font-size: 7px;
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 18px 15px 22px 15px;
+                max-width: 340px;
+            }
+
+            button {
+                min-height: 42px;
+                font-size: 13px;
+            }
+
+            .btn-func, .btn-func2 {
+                font-size: 10px;
+            }
+
+            .input-line {
+                font-size: 22px;
+            }
+
+            .result-line {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            button {
+                min-height: 38px;
+                font-size: 12px;
+            }
+
+            .btn-func, .btn-func2 {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+        
+        <div class="header">
+            <div class="branding">
+                <div class="brand-name">CASIO</div>
+                <div class="model-info">
+                    <div class="model-name">fx-991EX</div>
+                    <div class="classwiz">CLASSWIZ</div>
+                </div>
+            </div>
+            <div class="solar-panel"></div>
+        </div>
+
+        <div class="screen-container">
+            <div class="screen">
+                <div class="result-line" id="result"></div>
+                <div class="input-line" id="input">0</div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <!-- Row 1 -->
+            <button class="btn-func2" onclick="handleInput('shift')">
+                <span class="btn-label">SHIFT</span>
+            </button>
+            <button class="btn-func2" onclick="handleInput('alpha')">
+                <span class="btn-label">ALPHA</span>
+            </button>
+            <button class="btn-func" onclick="handleInput('replay')">
+                <span class="btn-label">REPLAY</span>
+            </button>
+            <button class="btn-func2" onclick="handleInput('mode')">
+                <span class="btn-label">MODE</span>
+            </button>
+            <button class="btn-func2" onclick="handleInput('on')">
+                <span class="btn-label">ON</span>
+            </button>
+
+            <!-- Row 2 -->
+            <button class="btn-func" onclick="handleInput('x^2')">
+                <span class="btn-label">
+                    <span class="btn-shift">x³</span>
+                    x²
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('^')">
+                <span class="btn-label">
+                    <span class="btn-shift">ˣ√</span>
+                    x<sup>□</sup>
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('sqrt(')">
+                <span class="btn-label">
+                    <span class="btn-shift">∛</span>
+                    √
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('log(')">
+                <span class="btn-label">
+                    <span class="btn-shift">10ˣ</span>
+                    log
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('ln(')">
+                <span class="btn-label">
+                    <span class="btn-shift">eˣ</span>
+                    ln
+                </span>
+            </button>
+
+            <!-- Row 3 -->
+            <button class="btn-func" onclick="handleInput('(−)')">
+                <span class="btn-label">
+                    <span class="btn-shift">Abs</span>
+                    (−)
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('°\'\'\'')">
+                <span class="btn-label">°\'\'\′</span>
+            </button>
+            <button class="btn-func" onclick="handleInput('hyp')">
+                <span class="btn-label">hyp</span>
+            </button>
+            <button class="btn-func" onclick="handleInput('sin(')">
+                <span class="btn-label">
+                    <span class="btn-shift">sin⁻¹</span>
+                    sin
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('cos(')">
+                <span class="btn-label">
+                    <span class="btn-shift">cos⁻¹</span>
+                    cos
+                </span>
+            </button>
+
+            <!-- Row 4 -->
+            <button class="btn-func" onclick="handleInput('RCL')">
+                <span class="btn-label">
+                    <span class="btn-shift">STO</span>
+                    RCL
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput('ENG')">
+                <span class="btn-label">
+                    <span class="btn-shift">←</span>
+                    ENG
+                </span>
+            </button>
+            <button class="btn-op" onclick="handleInput('(')">(</button>
+            <button class="btn-op" onclick="handleInput(')')">)</button>
+            <button class="btn-func" onclick="handleInput('tan(')">
+                <span class="btn-label">
+                    <span class="btn-shift">tan⁻¹</span>
+                    tan
+                </span>
+            </button>
+
+            <!-- Row 5 -->
+            <button class="btn-func" onclick="handleInput('∫')">
+                <span class="btn-label">
+                    <span class="btn-shift">d/dx</span>
+                    ∫dx
+                </span>
+            </button>
+            <button class="btn-func" onclick="handleInput(',')">
+                <span class="btn-label">
+                    <span class="btn-shift">;</span>
+                    ,
+                </span>
+            </button>
+            <button class="btn-func2" onclick="handleInput('M+')">
+                <span class="btn-label">
+                    <span class="btn-shift">M−</span>
+                    M+
+                </span>
+            </button>
+            <button class="btn-op" onclick="handleInput('÷')">÷</button>
+            <button class="btn-func" onclick="handleInput('!')">
+                <span class="btn-label">
+                    <span class="btn-shift">π</span>
+                    x!
+                </span>
+            </button>
+
+            <!-- Row 6 -->
+            <button class="btn-num" onclick="handleInput('7')">
+                <span class="btn-label">
+                    <span class="btn-alpha">A</span>
+                    7
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('8')">
+                <span class="btn-label">
+                    <span class="btn-alpha">B</span>
+                    8
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('9')">
+                <span class="btn-label">
+                    <span class="btn-alpha">C</span>
+                    9
+                </span>
+            </button>
+            <button class="btn-op" onclick="handleInput('×')">×</button>
+            <button class="btn-func2" onclick="handleInput('%')">
+                <span class="btn-label">%</span>
+            </button>
+
+            <!-- Row 7 -->
+            <button class="btn-num" onclick="handleInput('4')">
+                <span class="btn-label">
+                    <span class="btn-alpha">D</span>
+                    4
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('5')">
+                <span class="btn-label">
+                    <span class="btn-alpha">E</span>
+                    5
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('6')">
+                <span class="btn-label">
+                    <span class="btn-alpha">F</span>
+                    6
+                </span>
+            </button>
+            <button class="btn-op" onclick="handleInput('-')">−</button>
+            <button class="btn-del" onclick="deleteLast()">DEL</button>
+
+            <!-- Row 8 -->
+            <button class="btn-num" onclick="handleInput('1')">
+                <span class="btn-label">
+                    <span class="btn-alpha">X</span>
+                    1
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('2')">
+                <span class="btn-label">
+                    <span class="btn-alpha">Y</span>
+                    2
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('3')">
+                <span class="btn-label">
+                    <span class="btn-alpha">M</span>
+                    3
+                </span>
+            </button>
+            <button class="btn-op" onclick="handleInput('+')">+</button>
+            <button class="btn-ac" onclick="clearAll()">AC</button>
+
+            <!-- Row 9 -->
+            <button class="btn-num" onclick="handleInput('0')">
+                <span class="btn-label">
+                    <span class="btn-alpha">:</span>
+                    0
+                </span>
+            </button>
+            <button class="btn-num" onclick="handleInput('.')">.</button>
+            <button class="btn-func" onclick="handleInput('×10^')">×10ˣ</button>
+            <button class="btn-func2" onclick="handleInput('Ans')">Ans</button>
+            <button class="btn-eq" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let inputEl = document.getElementById('input');
+        let resultEl = document.getElementById('result');
+        let currentInput = '0';
+        let lastResult = 0;
+        let previousExpression = '';
+
+        function handleInput(value) {
+            const nonInputButtons = ['shift', 'alpha', 'replay', 'mode', 'on', 'RCL', 'ENG', 
+                                    '°\'\'\'', 'hyp', '∫', ',', 'M+', '(−)'];
+            
+            if (nonInputButtons.includes(value)) {
+                return;
+            }
+
+            if (value === 'Ans') {
+                if (currentInput === '0') {
+                    currentInput = String(lastResult);
+                } else {
+                    currentInput += String(lastResult);
+                }
+            } else if (value === 'x^2') {
+                currentInput += '^2';
+            } else if (value === '×10^') {
+                currentInput += '×10^';
+            } else {
+                if (currentInput === '0' && value !== '.') {
+                    currentInput = value;
+                } else {
+                    currentInput += value;
+                }
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            resultEl.textContent = '';
+            previousExpression = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            inputEl.textContent = currentInput;
+        }
+
+        function calculate() {
+            try {
+                previousExpression = currentInput;
+                
+                let expr = currentInput
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/√/g, 'Math.sqrt')
+                    .replace(/π/g, 'Math.PI')
+                    .replace(/sin\(/g, 'Math.sin(toRadians(')
+                    .replace(/cos\(/g, 'Math.cos(toRadians(')
+                    .replace(/tan\(/g, 'Math.tan(toRadians(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(');
+
+                // Handle x^2 and powers
+                expr = expr.replace(/\^2/g, '**2');
+                expr = expr.replace(/\^/g, '**');
+
+                // Handle factorial
+                expr = expr.replace(/(\d+(?:\.\d+)?)!/g, (match, num) => {
+                    return `factorial(${num})`;
+                });
+
+                // Handle scientific notation (×10^)
+                expr = expr.replace(/\*10\*\*(-?\d+)/g, (match, exp) => {
+                    return `*Math.pow(10,${exp})`;
+                });
+
+                // Close any unclosed parentheses for trig functions
+                let openParens = (expr.match(/toRadians\(/g) || []).length;
+                let closeParens = (expr.match(/\)/g) || []).length;
+                if (openParens > closeParens) {
+                    expr += ')'.repeat(openParens - closeParens);
+                }
+
+                function toRadians(degrees) {
+                    return degrees * Math.PI / 180;
+                }
+
+                function factorial(n) {
+                    n = Math.floor(n);
+                    if (n < 0) throw new Error('Invalid');
+                    if (n === 0 || n === 1) return 1;
+                    if (n > 170) throw new Error('Too large');
+                    let result = 1;
+                    for (let i = 2; i <= n; i++) {
+                        result *= i;
+                    }
+                    return result;
+                }
+
+                let result = eval(expr);
+                
+                if (!isFinite(result)) {
+                    throw new Error('Math ERROR');
+                }
+
+                // Round to avoid floating point errors
+                result = Math.round(result * 1e10) / 1e10;
+                lastResult = result;
+                
+                resultEl.textContent = previousExpression + ' =';
+                currentInput = String(result);
+                updateDisplay();
+            } catch (error) {
+                resultEl.textContent = 'Math ERROR';
+                currentInput = '0';
+                updateDisplay();
+                setTimeout(() => {
+                    resultEl.textContent = '';
+                }, 2000);
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                handleInput(e.key);
+            } else if (e.key === '.') {
+                handleInput('.');
+            } else if (e.key === '+') {
+                handleInput('+');
+            } else if (e.key === '-') {
+                handleInput('-');
+            } else if (e.key === '*') {
+                handleInput('×');
+            } else if (e.key === '/') {
+                e.preventDefault();
+                handleInput('÷');
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                calculate();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                deleteLast();
+            } else if (e.key === 'Escape') {
+                clearAll();
+            } else if (e.key === '(') {
+                handleInput('(');
+            } else if (e.key === ')') {
+                handleInput(')');
+            } else if (e.key === '%') {
+                handleInput('%');
+            } else if (e.key === '^') {
+                handleInput('^');
+            }
+        });
+    </script>
+</body>
+</html>
